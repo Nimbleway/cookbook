@@ -117,7 +117,6 @@ candidate-sourcing/
 │   ├── screen_brief_template.md
 │   ├── config_guide.md
 │   └── examples/
-│       ├── enterprise_ae_israel.json
 │       └── head_cs_london_french.json
 └── scripts/
     ├── save_run.py

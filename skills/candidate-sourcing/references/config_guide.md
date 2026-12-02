@@ -22,4 +22,4 @@ Tips:
   - profile text stating fluency or covering that market, such as "fluent French" or "French accounts" (`all`)
   - work in that country or in regions that speak the language: for French, that includes Quebec, Belgium, Switzerland and Luxembourg (`experience_locations`)
 - Watch for short company names that cause false positives, like "Island" or "Via". Use `\b` word boundaries and accept that screening will catch the rest.
-- See `examples/` for two real configs (Enterprise AE in Israel with target employers, Head of CS with French in London).
+- See `examples/` for a real config (Head of CS with French in London, with target employers).

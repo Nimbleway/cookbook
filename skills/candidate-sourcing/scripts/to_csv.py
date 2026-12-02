@@ -26,10 +26,10 @@ by_name = {p["full_name"].strip().lower(): p for p in pool}
 scr = [s for f in sorted(glob.glob(a.screened)) for s in json.load(open(f))]
 seen_urls = {norm(s.get("linkedin_url")) for s in scr if s.get("linkedin_url")}
 seen_names = {s["full_name"].strip().lower() for s in scr}
-missing = [p["full_name"] for p in pool
+missing = [p for p in pool
            if norm(p.get("linkedin_url")) not in seen_urls and p["full_name"].strip().lower() not in seen_names]
 
-ORDER = {"Strong": 0, "Good": 1, "Possible": 2, "Weak": 3}
+ORDER = {"Strong": 0, "Good": 1, "Possible": 2, "Weak": 3, "Unscreened": 4}
 extra = [c for c in a.extra.split(",") if c]
 rows = []
 for s in scr:
@@ -52,6 +52,21 @@ for s in scr:
     }
     for c in extra: r[c] = s.get(c, "")
     rows.append(r)
+for p in missing:  # never screened (e.g. a failed batch): keep them in the full CSV, out of the shortlist
+    r = {k: "" for k in ("key_evidence", "relevant_employers", "general_experience", "why_choose", "other_info")}
+    r.update({
+        "tier": "Unscreened",
+        "full_name": p["full_name"],
+        "linkedin_url": norm(p.get("linkedin_url")),
+        "location": p.get("location_resolved") or p.get("location") or "",
+        "metro": p.get("metro", ""),
+        "current_title": p.get("current_title") or "",
+        "current_company": p.get("current_company") or "",
+        "role_years": p.get("role_years", "") if p.get("history_visible", True) else "history not visible",
+        "all_employers": "; ".join(p.get("companies") or []),
+    })
+    for c in extra: r[c] = ""
+    rows.append(r)
 
 yrs = lambda r: r["role_years"] if isinstance(r["role_years"], (int, float)) else 0
 rows.sort(key=lambda r: (ORDER.get(r["tier"], 9), -yrs(r)))
@@ -62,7 +77,7 @@ for r in rows:
         seen.add(k); dedup.append(r)
 rows = dedup
 no_ev = lambda r: str(r["key_evidence"]).strip().lower().startswith("none")
-short = [r for r in rows if r["tier"] != "Weak" and (a.keep_no_evidence or not no_ev(r))]
+short = [r for r in rows if r["tier"] not in ("Weak", "Unscreened") and (a.keep_no_evidence or not no_ev(r))]
 
 COLS = ["tier", "full_name", "linkedin_url", "location", "metro", "current_title", "current_company",
         "role_years", "key_evidence", "relevant_employers", "all_employers", "general_experience",
@@ -77,4 +92,4 @@ for fname, sel in [(f"{a.name}.csv", short), (f"{a.name}_all.csv", rows)]:
     print(f"{fname}: {len(sel)} rows")
 print("tiers (all):", dict(Counter(r["tier"] for r in rows)))
 print("shortlist by metro:", dict(Counter((r["tier"], r["metro"]) for r in short)))
-if missing: print(f"WARNING: {len(missing)} pool people were not screened:", missing[:10])
+if missing: print(f"WARNING: {len(missing)} pool people were not screened; added to the full CSV as Unscreened:", [p["full_name"] for p in missing[:10]])

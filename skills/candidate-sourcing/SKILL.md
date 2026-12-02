@@ -10,7 +10,7 @@ You turn a free-text hiring brief into a screened candidate CSV. The person usin
 The method below came from real sourcing projects. Its core insight: **Nimble's people lookup is excellent at "who works at X / holds title Y in city Z", and poor at judging soft criteria.** So you search broadly with many short, simple prompts, and you do the judging yourself afterward against the brief.
 
 ## What you need
-- **The Nimble connector**, with tools named like `nimble_agents_run`, `nimble_agents_run_status` and `nimble_agents_list`. If it is missing, tell the user to connect Nimble in Claude's connector settings and stop.
+- **The Nimble connector**, with tools named like `nimble_agents_run`, `nimble_agents_run_result` and `nimble_agents_list`. If it is missing, tell the user to connect Nimble in Claude's connector settings and stop.
 - **A place to run Python, if available.** That is code execution, or a terminal in Claude Code. The bundled scripts in `scripts/` do the merging and the CSV build. Without code execution, do those steps by hand following the same logic. That is slower but fine for under about 150 profiles.
 - **Subagents, if available** (Claude Code / Cowork). Use them to wait on runs and to screen in parallel. Without them, do the same steps one after another.
 
@@ -35,7 +35,7 @@ Ask a question only if something essential is missing (the role or the location)
 Mark which must-have will be hardest to verify from a profile, such as a language, quota attainment or visa status. That shapes the search plan and the "key evidence" column.
 
 ### 2. Get a people-lookup Agent
-Don't page through `nimble_agents_list`, because accounts with many agents return megabytes. Use create-or-reuse instead. Make your first `nimble_agents_run` call with these settings, and it will reuse the agent if it already exists or create it if not:
+Don't page through `nimble_agents_list`, because accounts with many agents return megabytes. Use create-or-reuse instead. Your first pilot prompt (step 4) creates or reuses the agent: send it with these settings plus the prompt as `input`. It reuses the agent if it already exists or creates it if not:
 - `agent_name: "people-lookup"`
 - `use_case: "dataset_building"`
 - `skill: "General research"`
@@ -70,7 +70,7 @@ For a hard-to-verify must-have, such as a language, build the plan around **prox
 Show the user the plan as a short list and start right away. Don't wait for approval unless they asked to review it.
 
 ### 4. Pilot 1–2 prompts first
-Run one or two prompts with `nimble_agents_run` (agent_id from step 2). When they finish, check:
+Run one or two prompts with `nimble_agents_run`, each as `input`. Send the first with the step 2 settings, and later runs with the returned `agent_id`. When they finish, check:
 - **Did it use the people lookup?** The run stats should show `searches` at 0 or near it. The sources should be LinkedIn profile URLs (`linkedin.com/in/...`), sometimes with `nimble-social://...` or `workforce/company-employees`. Many web searches mean the prompt is too wordy, so shorten it.
 - **Do the profiles have dated experience entries?** That is needed to count years. Title-based runs sometimes return only the current role. That's acceptable: keep the people, and the merge flags them as "history not visible". If a top candidate lacks history, a follow-up run such as "Look up the full LinkedIn profiles of: <url1>, <url2>, …" may fill it in. This has not been tested yet, so check the result.
 - **Did the seed bring the right kind of people?** If a filter word was ignored, as in "speaks X", switch to proxy seeds.
@@ -96,7 +96,7 @@ python scripts/save_run.py --run-id <run_id> --name <short_name> --runs runs [--
 **Second wave.** After the first wave, look at what's thin, such as one city or one must-have, and run a second wave of 5–10 prompts aimed there. Two or three waves are normal.
 
 ### 6. Merge and derive fields
-Write a `config.json` for this brief. See `references/config_guide.md` and the examples in `references/examples/`. Then run:
+Write a `config.json` for this brief. See `references/config_guide.md` and the example in `references/examples/`. Then run:
 ```
 python scripts/merge.py --runs runs --config config.json --out work
 ```
