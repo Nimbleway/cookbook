@@ -57,18 +57,23 @@ yrs = lambda r: r["role_years"] if isinstance(r["role_years"], (int, float)) els
 rows.sort(key=lambda r: (ORDER.get(r["tier"], 9), -yrs(r)))
 seen, dedup = set(), []
 for r in rows:
-    k = r["full_name"].strip().lower()
+    k = r["linkedin_url"] or r["full_name"].strip().lower()
     if k not in seen:
         seen.add(k); dedup.append(r)
 rows = dedup
 no_ev = lambda r: str(r["key_evidence"]).strip().lower().startswith("none")
 short = [r for r in rows if r["tier"] != "Weak" and (a.keep_no_evidence or not no_ev(r))]
 
+COLS = ["tier", "full_name", "linkedin_url", "location", "metro", "current_title", "current_company",
+        "role_years", "key_evidence", "relevant_employers", "all_employers", "general_experience",
+        "why_choose", "other_info"] + extra
+safe = lambda v: "'" + v if isinstance(v, str) and v[:1] in ("=", "+", "-", "@") else v  # stop spreadsheets reading text as formulas
+
 os.makedirs(a.out_dir, exist_ok=True)
 for fname, sel in [(f"{a.name}.csv", short), (f"{a.name}_all.csv", rows)]:
     with open(os.path.join(a.out_dir, fname), "w", newline="", encoding="utf-8-sig") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
-        w.writeheader(); w.writerows(sel)
+        w = csv.DictWriter(fh, fieldnames=COLS)
+        w.writeheader(); w.writerows({k: safe(v) for k, v in r.items()} for r in sel)
     print(f"{fname}: {len(sel)} rows")
 print("tiers (all):", dict(Counter(r["tier"] for r in rows)))
 print("shortlist by metro:", dict(Counter((r["tier"], r["metro"]) for r in short)))
