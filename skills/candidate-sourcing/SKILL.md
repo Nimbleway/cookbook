@@ -39,7 +39,7 @@ Don't page through `nimble_agents_list`, because accounts with many agents retur
 - `agent_name: "people-lookup"`
 - `use_case: "dataset_building"`
 - `skill: "General research"`
-- `effort: "medium"`
+- `effort: "high"` (`dataset_building` requires `high` or above)
 - `output_schema` from `references/people_schema.json`
 
 Note the returned `agent_id` and pass it on later runs. Also note the `conversation_id` from the first Nimble response and pass it on every later call.
