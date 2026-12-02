@@ -1,0 +1,45 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["full_name"],
+    "properties": {
+      "full_name": {"type": "string"},
+      "linkedin_url": {"type": ["string", "null"]},
+      "headline": {"type": ["string", "null"]},
+      "location": {"type": ["string", "null"]},
+      "current_title": {"type": ["string", "null"]},
+      "current_company": {"type": ["string", "null"]},
+      "about": {"type": ["string", "null"]},
+      "experience": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {"type": ["string", "null"]},
+            "company": {"type": ["string", "null"]},
+            "location": {"type": ["string", "null"]},
+            "start_date": {"type": ["string", "null"]},
+            "end_date": {"type": ["string", "null"]},
+            "description": {"type": ["string", "null"]}
+          }
+        }
+      },
+      "education": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "school": {"type": ["string", "null"]},
+            "degree": {"type": ["string", "null"]},
+            "field": {"type": ["string", "null"]},
+            "start_year": {"type": ["string", "null"]},
+            "end_year": {"type": ["string", "null"]}
+          }
+        }
+      },
+      "languages": {"type": "array", "items": {"type": "string"}},
+      "skills": {"type": "array", "items": {"type": "string"}}
+    }
+  }
+}

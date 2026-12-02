@@ -1,0 +1,22 @@
+{
+  "_brief": "Enterprise Account Executive, Tel Aviv: 3+ yrs quota-carrying AE, outbound hunter, enterprise negotiations, native Hebrew; targets Salesforce, Microsoft, SAP, Oracle, ServiceNow, Google Cloud, AWS (Israel), Check Point, Priority, Atlassian",
+  "_seeds_that_worked": [
+    "Find Senior Account Executives based in Israel. Return up to 50.  (one per title: Enterprise AE, Strategic AE, AE, Enterprise Sales Executive, New Business AE)",
+    "Find Account Executives at SAP in Israel.  (one per target company)"
+  ],
+  "_notes": "Delivered as a raw pool (no tiers) because ranking happened downstream. AWS 'Enterprise Account Manager' is a quota-carrying closer title, so keep it in the role regex.",
+  "role_title_regex": "account executive|sales executive|client executive|(enterprise|strategic|major|global|named|greenfield|key|territory|principal|senior) account manag|\\bAE\\b|enterprise sales manager|sales specialist|solution area specialist|account director",
+  "exclude_current_title_regex": "\\b(sdr|bdr)\\b|sales development|customer success|solutions? engineer|sales engineer|pre-?sales|solutions architect|channel|alliance|partner (manager|sales)|sales ops|revenue ops|intern|renewal|delivery|technical sales",
+  "exclude_current_company_regex": "<hiring company>",
+  "metros": {
+    "Israel": "israel|tel aviv|jerusalem|haifa|herzliya|ra'?anana|petah tikva|ramat gan|rishon|netanya|kfar saba|hod hasharon|be'?er sheva|rehovot|modi'?in|(north|center|central|south|haifa) district"
+  },
+  "min_role_years": 3,
+  "signals": {
+    "hebrew_listed": {
+      "field": "languages",
+      "regex": "hebrew"
+    }
+  },
+  "employer_regex": "salesforce|microsoft|\\bSAP\\b|oracle|servicenow|google|amazon web services|\\bAWS\\b|check point|priority software|atlassian"
+}
