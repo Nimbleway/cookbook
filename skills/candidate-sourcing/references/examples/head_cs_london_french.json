@@ -1,0 +1,37 @@
+{
+ "_brief": "Head of Customer Success, London: 5+ yrs CS incl. 2+ leading a team, B2B SaaS, French native/bilingual (skill test run 2026-11-29)",
+ "_seeds_that_worked": [
+  "Find VPs of Customer Success based in London. Return up to 50.",
+  "Find Customer Success people at Algolia, Aircall and Spendesk in London."
+ ],
+ "_seeds_that_failed": [
+  "Find Customer Success leaders at Contentsquare, Dataiku and Mirakl in London. (4 people, web search; use 'people' not 'leaders')"
+ ],
+ "role_title_regex": "customer success|client success|customer experience|\\bCSM\\b|customer outcomes|customer value|post.?sales|customer retention|renewals?",
+ "adjacent_title_regex": "account manag|customer support|support manager|implementation|onboarding|professional services|client services",
+ "exclude_current_title_regex": "\\bintern\\b|recruit|talent acquisition",
+ "metros": {
+  "London": "london|greater london|city of london|westminster|camden|islington|hackney|southwark|lambeth|richmond|croydon|kingston upon thames|worcester park|romford|west end|napsbury",
+  "UK (city not stated / outside London)": "united kingdom|\\bUK\\b|england"
+ },
+ "pool_metros": [
+  "London",
+  "UK (city not stated / outside London)"
+ ],
+ "min_role_years": 5,
+ "signals": {
+  "french_listed": {
+   "field": "languages",
+   "regex": "french|fran[cç]ais"
+  },
+  "worked_in_france": {
+   "field": "experience_locations",
+   "regex": "france|paris|lyon|lille|bordeaux|toulouse|marseille|nantes|montpellier|[iî]le-de-france"
+  },
+  "french_text": {
+   "field": "all",
+   "regex": "bilingual french|french native|native french|fluent (in )?french|french speaker|francophone|french market|french accounts|\\bFR\\b market"
+  }
+ },
+ "employer_regex": "contentsquare|dataiku|mirakl|algolia|aircall|spendesk|payfit|swile|brevo|sendinblue|agicap|ivalua|talend|pigment|ledger|botify|ogury|partoo|criteo|doctolib|qonto|alan\\b|backmarket|back market|blablacar|deezer|sigfox|meero|younited|lydia|pennylane|sorare|ankorstore|malt\\b|onepark|dailymotion|esker|sidetrade|akeneo|exotec|zenchef|shift technology|aramis|spendesk"
+}
