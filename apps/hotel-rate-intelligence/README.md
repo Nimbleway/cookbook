@@ -29,10 +29,10 @@ npm install
 
 ### 2. Environment variables
 
-Copy `.env.local` and fill in the required values:
+Copy `.env.example` and fill in the required values:
 
 ```bash
-cp .env.local .env.local.filled  # rename and edit
+cp .env.example .env.local
 ```
 
 **Required for all modes:**
