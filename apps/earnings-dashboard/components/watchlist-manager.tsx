@@ -5,6 +5,8 @@ import { X, Plus, Star, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
 import type { UpcomingEarnings } from '@/lib/upcoming';
 
+type DatedEarnings = UpcomingEarnings & { date: string };
+
 const STORAGE_KEY = 'earningsiq_watchlist';
 const POPULAR = ['AAPL', 'MSFT', 'NVDA', 'TSLA', 'META', 'GOOGL', 'AMZN', 'AMD', 'NFLX', 'COIN'];
 
@@ -19,15 +21,15 @@ function saveWatchlist(tickers: string[]) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(tickers));
 }
 
-function makeGCalUrl(e: UpcomingEarnings): string {
+function makeGCalUrl(e: DatedEarnings): string {
   // Format: YYYYMMDDTHHmmssZ  — use all-day event
   const d = e.date.replace(/-/g, '');
   const next = new Date(e.date);
   next.setDate(next.getDate() + 1);
   const d2 = next.toISOString().split('T')[0].replace(/-/g, '');
-  const text = encodeURIComponent(`${e.ticker} Earnings — ${e.quarter}`);
+  const text = encodeURIComponent(`${e.ticker} Earnings${e.quarter ? ` — ${e.quarter}` : ''}`);
   const details = encodeURIComponent(
-    `${e.companyName} ${e.quarter} earnings release. ${e.time !== 'unknown' ? (e.time === 'BMO' ? 'Before market open.' : 'After market close.') : ''}\n\nView full analysis: ${typeof window !== 'undefined' ? window.location.origin : 'https://earningsiq.vercel.app'}/dashboard/${e.ticker}`
+    `${e.ticker} ${e.quarter ?? ''} earnings release.\n\nView full analysis: ${typeof window !== 'undefined' ? window.location.origin : 'https://earningsiq.vercel.app'}/dashboard/${e.ticker}`
   );
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${text}&dates=${d}/${d2}&details=${details}`;
 }
@@ -87,8 +89,9 @@ export default function WatchlistManager() {
   ];
   while (cells.length % 7 !== 0) cells.push(null);
 
-  const earningsByDate: Record<string, UpcomingEarnings[]> = {};
-  for (const e of upcoming) {
+  const dated = upcoming.filter((e): e is DatedEarnings => e.date !== null);
+  const earningsByDate: Record<string, DatedEarnings[]> = {};
+  for (const e of dated) {
     const d = new Date(e.date + 'T12:00:00'); // noon to avoid TZ shift
     if (d.getFullYear() === year && d.getMonth() === month) {
       const key = d.getDate().toString();
@@ -105,7 +108,7 @@ export default function WatchlistManager() {
   const monthLabel = activeMonth.toLocaleString('default', { month: 'long', year: 'numeric' });
 
   // Upcoming list — sorted by date, future only
-  const sortedUpcoming = [...upcoming]
+  const sortedUpcoming = dated
     .filter(e => new Date(e.date) >= new Date(today.toDateString()))
     .sort((a, b) => a.date.localeCompare(b.date));
 
@@ -251,10 +254,9 @@ export default function WatchlistManager() {
                           {e.ticker}
                         </Link>
                         <div>
-                          <div className="text-slate-200 text-sm">{e.companyName !== e.ticker ? e.companyName : ''} <span className="text-slate-500 text-xs">{e.quarter}</span></div>
+                          <div className="text-slate-200 text-sm"><span className="text-slate-500 text-xs">{e.quarter}</span></div>
                           <div className="text-slate-400 text-xs mt-0.5">
                             {d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
-                            {e.time !== 'unknown' && <span className="ml-1.5 text-slate-500">· {e.time === 'BMO' ? 'Before open' : 'After close'}</span>}
                           </div>
                         </div>
                       </div>

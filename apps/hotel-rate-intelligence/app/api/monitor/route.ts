@@ -10,11 +10,14 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  let body: Record<string, unknown>;
+  let body: Partial<MonitorConfig>;
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+  if (!body.userHotel || !body.competitors?.length) {
+    return NextResponse.json({ error: "userHotel and competitors are required" }, { status: 400 });
   }
   const config: MonitorConfig = {
     id: randomUUID(),
